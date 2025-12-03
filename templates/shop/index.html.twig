@@ -1,0 +1,485 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}TekUniverse - Tech Deals & New Arrivals{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f7fb;
+            color: #222;
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.2rem 4rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e4e6ee;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+
+        .logo span {
+            color: #1a73e8;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #444;
+            font-weight: 500;
+        }
+
+        .nav-links a.active {
+            color: #1a73e8;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .category-select {
+            padding: 0.45rem 0.8rem;
+            border-radius: 999px;
+            border: 1px solid #d0d2dd;
+            background: #f9fafc;
+        }
+
+        .auth-links a {
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-left: 0.6rem;
+        }
+
+        .auth-links a.primary {
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            background: #1a73e8;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* Hero */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 3rem;
+            padding: 4rem 4rem 3rem;
+            background: #eef2f7;
+        }
+
+        .hero-text h1 {
+            font-size: 3.2rem;
+            letter-spacing: 0.08em;
+            line-height: 1.1;
+            margin: 0 0 1.5rem;
+        }
+
+        .hero-text p {
+            max-width: 26rem;
+            color: #555;
+            margin-bottom: 2rem;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn-main {
+            padding: 0.9rem 1.8rem;
+            border-radius: 999px;
+            border: none;
+            background: #111418;
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .hero-note {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .hero-media {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-product {
+            width: 360px;
+            height: 360px;
+            border-radius: 32px;
+            background: #111;
+            overflow: hidden;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+        }
+
+        .hero-product img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-badge {
+            position: absolute;
+            top: 2rem;
+            left: 3rem;
+            background: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Sections */
+        .section {
+            padding: 2.5rem 4rem;
+            background: #fff;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            letter-spacing: 0.08em;
+        }
+
+        .section-link {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .section-link a {
+            text-decoration: none;
+            color: #1a73e8;
+        }
+
+        /* Product grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-image {
+            height: 220px;
+            background: #f3f4f8;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-body {
+            padding: 1rem 1.1rem 1.2rem;
+        }
+
+        .product-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 0.9rem;
+        }
+
+        .product-price {
+            color: #1a73e8;
+            font-weight: 700;
+        }
+
+        .product-badge {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #ef4444;
+        }
+
+        /* Promo banner */
+        .promo {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 3rem;
+            padding: 3rem 4rem;
+            background: #eef2f7;
+            margin-top: 2rem;
+        }
+
+        .promo-title {
+            font-size: 2.2rem;
+            letter-spacing: 0.08em;
+            margin-bottom: 1rem;
+        }
+
+        .promo-sub {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+        }
+
+        .promo-cta {
+            margin-top: 2rem;
+        }
+
+        .promo-image {
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .promo-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 2.5rem 4rem 1.5rem;
+            background: #ffffff;
+            border-top: 1px solid #e4e6ee;
+            margin-top: auto;
+            font-size: 0.85rem;
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-title {
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            display: block;
+            margin-bottom: 0.4rem;
+            text-decoration: none;
+            color: #555;
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            color: #888;
+        }
+
+        @media (max-width: 1024px) {
+            .hero,
+            .promo {
+                grid-template-columns: 1fr;
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar,
+            .hero,
+            .section,
+            .promo,
+            .footer {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="page">
+        <header class="navbar">
+            <div class="navbar-left">
+                <div class="logo">Tek<span>Universe</span></div>
+                <nav class="nav-links">
+                    <a href="{{ path('shop_home') }}" class="active">HOME</a>
+                    <a href="{{ path('shop_category', {slug: 'laptops'}) }}">CONTACT</a>
+                    <a href="{{ path('shop_category', {slug: 'phones'}) }}">ABOUT</a>
+                </nav>
+            </div>
+            <div class="navbar-right">
+                <form method="get" action="{{ path('shop_category', {slug: 'laptops'}) }}">
+                    <select name="category" class="category-select"
+                            onchange="if(this.value){ window.location = this.value; }">
+                        <option value="">Browse by category</option>
+                        {% for slug, label in categories %}
+                            <option value="{{ path('shop_category', {slug: slug}) }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+                <div class="auth-links">
+                    <a href="{{ path('app_login') }}">Login</a>
+                    <a href="{{ path('app_signup') }}" class="primary">Sign up</a>
+                </div>
+            </div>
+        </header>
+
+        <section class="hero">
+            <div class="hero-text">
+                <p class="promo-sub">NEW SEASON · TECH DEALS</p>
+                <h1>YOUR TECH<br>IS GREAT.</h1>
+                <p>Discover our latest laptops, phones, keyboards and more. Hand‑picked products with launch prices and limited‑time discounts.</p>
+                <div class="hero-cta">
+                    <button class="btn-main" onclick="window.location='{{ path('shop_category', {slug: 'laptops'}) }}'">
+                        SHOP PRODUCTS
+                    </button>
+                    <span class="hero-note">Up to 30% off on selected gear.</span>
+                </div>
+            </div>
+            <div class="hero-media">
+                <div class="hero-product">
+                    <img src="https://via.placeholder.com/700x700?text=Featured+Tech" alt="Featured tech product">
+                </div>
+                <div class="hero-badge">
+                    New · 2025 Collection
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <div class="section-title">MOBILE PRODUCTS</div>
+                <div class="section-link">
+                    <a href="{{ path('shop_category', {slug: 'phones'}) }}">GO TO SHOP</a>
+                </div>
+            </div>
+            <div class="product-grid">
+                {% for product in featuredProducts %}
+                    {% if product.category == 'phone' %}
+                        <article class="product-card">
+                            <div class="product-image">
+                                <img src="{{ product.image }}" alt="{{ product.name }}">
+                            </div>
+                            <div class="product-body">
+                                <div class="product-name">{{ product.name }}</div>
+                                <div class="product-meta">
+                                    <span class="product-price">${{ product.price }}</span>
+                                    <span class="product-badge">{{ product.badge }}</span>
+                                </div>
+                            </div>
+                        </article>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <section class="promo">
+                <div>
+                    <div class="promo-sub">10% OFF</div>
+                    <h2 class="promo-title">NEW YEAR TECH SALE</h2>
+                    <p>Upgrade your setup with discounted laptops, phones, monitors and accessories curated for creators and gamers.</p>
+                    <div class="promo-cta">
+                        <button class="btn-main" onclick="window.location='{{ path('shop_category', {slug: 'laptops'}) }}'">
+                            SHOP SALE
+                        </button>
+                    </div>
+                </div>
+                <div class="promo-image">
+                    <img src="https://via.placeholder.com/900x500?text=Tech+Sale" alt="New year tech sale">
+                </div>
+            </section>
+        </section>
+
+        <footer class="footer">
+            <div class="footer-top">
+                <div>
+                    <div class="logo">Tek<span>Universe</span></div>
+                    <p>Latest tech products, curated for enthusiasts. Laptops, phones, keyboards and more — delivered worldwide.</p>
+                </div>
+                <div>
+                    <div class="footer-title">QUICK LINKS</div>
+                    <div class="footer-links">
+                        <a href="{{ path('shop_home') }}">Home</a>
+                        <a href="{{ path('shop_category', {slug: 'laptops'}) }}">Laptops</a>
+                        <a href="{{ path('shop_category', {slug: 'phones'}) }}">Phones</a>
+                        <a href="{{ path('shop_category', {slug: 'accessories'}) }}">Accessories</a>
+                    </div>
+                </div>
+                <div>
+                    <div class="footer-title">HELP & INFO</div>
+                    <div class="footer-links">
+                        <a href="#">Shipping</a>
+                        <a href="#">Returns</a>
+                        <a href="#">Support</a>
+                    </div>
+                </div>
+                <div>
+                    <div class="footer-title">CONTACT US</div>
+                    <p>Email: support@tek-universe.test</p>
+                    <p>Phone: +1 555 010 2030</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© {{ "now"|date("Y") }} TekUniverse. All rights reserved.</span>
+                <span>Payment options: Visa · MasterCard · PayPal</span>
+            </div>
+        </footer>
+    </div>
+{% endblock %}
+
+

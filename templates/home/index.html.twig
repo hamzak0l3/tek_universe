@@ -1,0 +1,239 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sign up{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .signup-card {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+        }
+
+        .signup-card h1 {
+            margin-top: 0;
+            text-align: center;
+            color: #333;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 1rem;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: #444;
+        }
+
+        input,
+        select {
+            padding: 0.65rem;
+            border-radius: 6px;
+            border: 1px solid #d0d0d0;
+            font-size: 1rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 6px;
+            background: #0054ff;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #003fba;
+        }
+
+        .error-message {
+            color: #d32f2f;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .password-strength {
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (function () {
+            const passwordInput = document.getElementById('password');
+            const strengthEl = document.getElementById('password-strength');
+            const form = document.querySelector('.signup-card form');
+            const passwordError = document.getElementById('password-error');
+
+            if (!passwordInput || !strengthEl || !form || !passwordError) {
+                return;
+            }
+
+            function evaluatePasswordStrength(password) {
+                let score = 0;
+                if (password.length >= 8) score++;
+                if (/[A-Z]/.test(password)) score++;
+                if (/[a-z]/.test(password)) score++;
+                if (/\d/.test(password)) score++;
+                if (/[^A-Za-z0-9]/.test(password)) score++;
+
+                if (score <= 2) return 'weak';
+                if (score === 3 || score === 4) return 'medium';
+                return 'strong';
+            }
+
+            function updateStrengthMessage() {
+                const value = passwordInput.value;
+                if (!value) {
+                    strengthEl.textContent = '';
+                    strengthEl.style.color = '';
+                    passwordError.textContent = '';
+                    return;
+                }
+
+                const strength = evaluatePasswordStrength(value);
+                if (strength === 'weak') {
+                    strengthEl.textContent = 'Weak password';
+                    strengthEl.style.color = '#d32f2f';
+                    // This is where we also show the same error style as server-side
+                    passwordError.textContent = 'Password is too weak. It must be at least 8 characters and include upper, lower, number and special character.';
+                } else if (strength === 'medium') {
+                    strengthEl.textContent = 'Medium strength';
+                    strengthEl.style.color = '#f9a825';
+                    passwordError.textContent = '';
+                } else {
+                    strengthEl.textContent = 'Strong password';
+                    strengthEl.style.color = '#2e7d32';
+                    passwordError.textContent = '';
+                }
+            }
+
+            passwordInput.addEventListener('input', updateStrengthMessage);
+
+            form.addEventListener('submit', function (e) {
+                updateStrengthMessage();
+                // Block submit on weak password on client as well
+                if (passwordError.textContent !== '') {
+                    e.preventDefault();
+                }
+            });
+        })();
+    </script>
+{% endblock %}
+
+{% block body %}
+    <div class="signup-card">
+        <h1>Create account</h1>
+
+        {% set errors = errors|default({}) %}
+        {% set old = old|default({}) %}
+
+        {% if errors is defined and errors|length > 0 %}
+            <div class="error-message" style="margin-bottom: 1rem;">
+                Please fix the errors highlighted below.
+            </div>
+        {% endif %}
+
+        <form method="post" action="{{ path('app_signup') }}">
+            <div class="form-group">
+                <label for="firstName">Name</label>
+                <input type="text" id="firstName" name="firstName" placeholder="John" required
+                       value="{{ old.firstName|default('') }}">
+                {% if errors.firstName is defined %}
+                    <div class="error-message">{{ errors.firstName }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="lastName">Surname</label>
+                <input type="text" id="lastName" name="lastName" placeholder="Doe" required
+                       value="{{ old.lastName|default('') }}">
+                {% if errors.lastName is defined %}
+                    <div class="error-message">{{ errors.lastName }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="john.doe@example.com" required
+                       value="{{ old.email|default('') }}">
+                {% if errors.email is defined %}
+                    <div class="error-message">{{ errors.email }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="********" required>
+                <small id="password-strength" class="password-strength"></small>
+                <div id="password-error" class="error-message">
+                    {% if errors.password is defined %}
+                        {{ errors.password }}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="telephone">Telephone</label>
+                <input type="tel" id="telephone" name="telephone" placeholder="12345678" required
+                       pattern="\d{8}" minlength="8" maxlength="8"
+                       value="{{ old.telephone|default('') }}">
+                {% if errors.telephone is defined %}
+                    <div class="error-message">{{ errors.telephone }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="address">Address</label>
+                <input type="text" id="address" name="address" placeholder="123 Main St" required
+                       value="{{ old.address|default('') }}">
+            </div>
+
+            <div class="form-group">
+                <label for="birthday">Birthday</label>
+                <input type="date" id="birthday" name="birthday" required
+                       value="{{ old.birthday|default('') }}">
+                {% if errors.birthday is defined %}
+                    <div class="error-message">{{ errors.birthday }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="sex">Sexe</label>
+                <select id="sex" name="sex" required>
+                    <option value="">Select...</option>
+                    <option value="female" {% if old.sex|default('') == 'female' %}selected{% endif %}>Female</option>
+                    <option value="male" {% if old.sex|default('') == 'male' %}selected{% endif %}>Male</option>
+                </select>
+            </div>
+
+            <button type="submit">Sign up</button>
+        </form>
+
+        <div style="margin-top: 1rem; text-align: center;">
+            <a href="{{ path('app_login') }}" style="text-decoration: none; color: #0054ff; font-weight: 600;">
+                Already have an account? Login
+            </a>
+        </div>
+    </div>
+{% endblock %}
+
