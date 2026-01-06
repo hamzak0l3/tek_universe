@@ -1,0 +1,102 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Validation de commande - Tek Universe{% endblock %}
+
+{% block body %}
+    <div class="checkout-page">
+        <h1 style="font-size: 2.5rem; margin-bottom: 2rem; color: var(--dark);">✓ Validation de commande</h1>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+            {# Récapitulatif de la commande #}
+            <div style="background: white; padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow);">
+                <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 0.5rem;">Votre commande</h2>
+
+                {% for item in cartItems %}
+                    <div style="display: grid; grid-template-columns: 80px 1fr auto; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #e2e8f0;">
+                        {# Image #}
+                        <div style="background: #f8fafc; border-radius: 0.5rem; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                            {% if item.product.image %}
+                                <img src="{{ asset('uploads/products/' ~ item.product.image) }}" alt="{{ item.product.nom }}" style="max-width: 100%; max-height: 80px; object-fit: contain;">
+                            {% else %}
+                                <img src="https://via.placeholder.com/80?text=Produit" alt="{{ item.product.nom }}" style="max-width: 100%; object-fit: contain;">
+                            {% endif %}
+                        </div>
+
+                        {# Détails #}
+                        <div>
+                            <h3 style="font-size: 1rem; margin-bottom: 0.25rem;">{{ item.product.nom }}</h3>
+                            <p style="color: var(--secondary); font-size: 0.85rem;">Quantité: {{ item.quantity }}</p>
+                            <p style="color: var(--secondary); font-size: 0.85rem;">{{ item.prix_unitaire }} DT × {{ item.quantity }}</p>
+                        </div>
+
+                        {# Prix #}
+                        <div style="text-align: right;">
+                            <p style="font-size: 1.1rem; font-weight: 700; color: var(--dark);">{{ item.subtotal|number_format(2, '.', '') }} DT</p>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                {# Informations de livraison #}
+                <div style="margin-top: 2rem; padding: 1.5rem; background: #f8fafc; border-radius: 0.5rem; border: 1px solid #e2e8f0;">
+                    <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--dark);">📦 Informations de livraison</h3>
+                    {% if app.user.adresse %}
+                        <p style="margin-bottom: 0.5rem;"><strong>Adresse:</strong> {{ app.user.adresse }}</p>
+                        {% if app.user.ville %}
+                            <p style="margin-bottom: 0.5rem;"><strong>Ville:</strong> {{ app.user.ville }}</p>
+                        {% endif %}
+                        {% if app.user.codePostal %}
+                            <p style="margin-bottom: 0.5rem;"><strong>Code postal:</strong> {{ app.user.codePostal }}</p>
+                        {% endif %}
+                        {% if app.user.pays %}
+                            <p style="margin-bottom: 0.5rem;"><strong>Pays:</strong> {{ app.user.pays }}</p>
+                        {% endif %}
+                    {% else %}
+                        <p style="color: var(--secondary);">Aucune adresse de livraison renseignée. Veuillez mettre à jour votre profil.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Récapitulatif et validation #}
+            <div>
+                <div style="background: white; padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow); position: sticky; top: 2rem;">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 0.5rem;">Récapitulatif</h2>
+
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                            <span style="color: var(--secondary);">Total HT</span>
+                            <span style="font-weight: 600;">{{ totals.totalHT|number_format(2, '.', '') }} DT</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                            <span style="color: var(--secondary);">TVA</span>
+                            <span style="font-weight: 600;">{{ totals.totalTVA|number_format(2, '.', '') }} DT</span>
+                        </div>
+                        <div style="border-top: 2px solid #f1f5f9; padding-top: 1rem; margin-top: 1rem;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="font-size: 1.2rem; font-weight: 700;">Total TTC</span>
+                                <span style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">{{ totals.totalTTC|number_format(2, '.', '') }} DT</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Formulaire de confirmation #}
+                    <form method="post" action="{{ path('app_order_create') }}" onsubmit="return confirm('Confirmer la commande ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('create_order') }}">
+                        
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; margin-bottom: 1rem;">
+                            ✓ Confirmer la commande
+                        </button>
+                    </form>
+
+                    <a href="{{ path('app_cart_view') }}" style="display: block; text-align: center; color: var(--secondary); text-decoration: none; font-size: 0.9rem;">← Retour au panier</a>
+
+                    <div style="margin-top: 2rem; padding: 1rem; background: #f0fdf4; border: 1px solid #86efac; border-radius: 0.5rem;">
+                        <p style="font-size: 0.85rem; color: #166534; line-height: 1.6;">
+                            <strong>ℹ️ Information</strong><br>
+                            Après validation, votre commande sera en statut "En attente" et vous recevrez une confirmation.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

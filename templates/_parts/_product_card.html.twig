@@ -1,0 +1,37 @@
+<div class="product-card">
+    {% if product.isPromo %}
+        <div class="promo-badge">PROMO</div>
+    {% endif %}
+    
+    <div class="product-image">
+        {% if product.image %}
+            <img src="{{ asset('uploads/products/' ~ product.image) }}" alt="{{ product.nom }}">
+        {% else %}
+            <img src="https://via.placeholder.com/300x200?text={{ product.nom|url_encode }}" alt="{{ product.nom }}">
+        {% endif %}
+    </div>
+    
+    <div class="product-info">
+        <div class="product-category">{{ product.categorie.nom }}</div>
+        <h3 class="product-name">
+            <a href="{{ path('app_product_show', {id: product.id}) }}" style="text-decoration:none; color:inherit;">
+                {{ product.nom }}
+            </a>
+        </h3>
+        
+        <div class="product-price">
+            {% if product.isPromo and product.promoPrice %}
+                <span class="old-price">{{ product.prixTTC }}DT</span>
+                <span class="current-price">{{ product.promoPrice }}DT</span>
+            {% else %}
+                <span class="current-price">{{ product.prixTTC }}DT</span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="product-action">
+        <a href="{{ path('app_product_show', {id: product.id}) }}" class="btn btn-primary" style="width:100%; text-align:center;">
+            Voir le produit
+        </a>
+    </div>
+</div>

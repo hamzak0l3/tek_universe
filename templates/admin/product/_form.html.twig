@@ -1,0 +1,85 @@
+{{ form_start(form) }}
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+        <div class="form-group" style="grid-column: span 2;">
+            {{ form_label(form.nom) }}
+            {{ form_widget(form.nom) }}
+            {{ form_errors(form.nom) }}
+        </div>
+        
+        <div class="form-group">
+            {{ form_label(form.reference) }}
+            {{ form_widget(form.reference) }}
+            {{ form_errors(form.reference) }}
+        </div>
+        
+        <div class="form-group">
+            {{ form_label(form.marque) }}
+            {{ form_widget(form.marque) }}
+            {{ form_errors(form.marque) }}
+        </div>
+
+        <div class="form-group" style="grid-column: span 2;">
+            {{ form_label(form.categorie) }}
+            {{ form_widget(form.categorie) }}
+            {{ form_errors(form.categorie) }}
+        </div>
+
+        <div class="form-group" style="grid-column: span 2;">
+            {{ form_label(form.description) }}
+            {{ form_widget(form.description) }}
+            {{ form_errors(form.description) }}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.prixHT) }}
+            {{ form_widget(form.prixHT) }}
+            {{ form_errors(form.prixHT) }}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.tva) }}
+            {{ form_widget(form.tva) }}
+            {{ form_errors(form.tva) }}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.stock) }}
+            {{ form_widget(form.stock) }}
+            {{ form_errors(form.stock) }}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.stockReserve) }}
+            {{ form_widget(form.stockReserve) }}
+            {{ form_errors(form.stockReserve) }}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.etat) }}
+            {{ form_widget(form.etat) }}
+            {{ form_errors(form.etat) }}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.image) }}
+            {{ form_widget(form.image) }}
+            {{ form_errors(form.image) }}
+        </div>
+
+        <div class="form-group" style="grid-column: span 2; padding: 1rem; background: #fef3c7; border-radius: var(--radius);">
+            <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem;">
+                {{ form_widget(form.isPromo) }}
+                {{ form_label(form.isPromo) }}
+            </div>
+            <div>
+                {{ form_label(form.promoPrice) }}
+                {{ form_widget(form.promoPrice) }}
+                {{ form_errors(form.promoPrice) }}
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top: 2rem;">
+        <button class="btn btn-primary" style="width: 100%;">{{ button_label|default('Enregistrer') }}</button>
+    </div>
+{{ form_end(form) }}

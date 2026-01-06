@@ -1,0 +1,46 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block page_title %}Historique des Commandes{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <h3>Liste des Commandes</h3>
+        
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Réf</th>
+                        <th>Client</th>
+                        <th>Date</th>
+                        <th>Total TTC</th>
+                        <th>Statut</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td><strong>{{ order.reference }}</strong></td>
+                            <td>{{ order.idClient.email if order.idClient else 'Anonyme' }}</td>
+                            <td>{{ order.dateCommande|date('d/m/Y H:i') }}</td>
+                            <td>{{ order.totalTTC }}DT</td>
+                            <td>
+                                <span class="badge badge-{{ order.statut == 'payee' or order.statut == 'livree' ? 'success' : (order.statut == 'annulee' ? 'danger' : 'info') }}">
+                                    {{ order.statut|upper }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ path('admin_order_show', {id: order.id}) }}" class="btn btn-sm btn-primary">Détails</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align:center;">Aucune commande dans l'historique.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block page_title %}Modifier Produit{% endblock %}
+
+{% block body %}
+    <div class="card" style="max-width: 800px; margin: 0 auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>Modifier : {{ product.nom }}</h3>
+            {% if product.image %}
+                <img src="{{ asset('uploads/products/' ~ product.image) }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+            {% endif %}
+        </div>
+        <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid var(--border);">
+        
+        {{ include('admin/product/_form.html.twig', {button_label: 'Mettre à jour'}) }}
+
+        <div style="margin-top: 1.5rem;">
+            <a href="{{ path('admin_product_index') }}">← Retour à la liste</a>
+        </div>
+    </div>
+{% endblock %}

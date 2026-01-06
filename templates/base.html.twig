@@ -1,17 +1,133 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Tek Universe - Votre boutique tech{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/shop.css') }}">
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+    <header class="main-header">
+        <nav class="navbar container">
+            <div class="nav-logo">
+                <a href="{{ path('app_home') }}">TEK<span>UNIVERSE</span></a>
+            </div>
+            
+            <div class="nav-links">
+                <a href="{{ path('app_home') }}">Accueil</a>
+                <a href="#" id="categoriesToggle">Catégories</a>
+                <a href="{{ path('app_promotions') }}">Promotions</a>
+                <a href="{{ path('app_best_sellers') }}">Best Sellers</a>
+            </div>
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-    </head>
-    <body>
+            <div class="nav-search">
+                <form action="{{ path('app_search') }}" method="get">
+                    <input type="text" name="q" placeholder="Rechercher un produit..." value="{{ app.request.query.get('q') }}">
+                    <button type="submit">🔍</button>
+                </form>
+            </div>
+
+            <div class="nav-auth" style="display: flex; gap: 1rem; align-items: center;">
+                {% if app.user %}
+                    {# Cart icon with badge #}
+                    <a href="{{ path('app_cart_view') }}" style="position: relative; text-decoration: none; color: var(--dark); font-size: 1.5rem; padding: 0.5rem;">
+                        🛒
+                        {% set cart = app.session.get('cart') %}
+                        {% set cartCount = cart and cart.items ? cart.items|length : 0 %}
+                        {% if cartCount > 0 %}
+                            <span style="position: absolute; top: 0; right: 0; background: var(--danger); color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; font-weight: 700;">
+                                {{ cartCount }}
+                            </span>
+                        {% endif %}
+                    </a>
+
+                    <div style="text-align: right; margin-right: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <a href="{{ path('app_profile_edit') }}" style="text-decoration: none; display: flex; align-items: center; gap: 0.5rem; color: var(--dark); padding: 0.4rem; border-radius: 0.5rem; transition: background 0.3s; background: rgba(0,0,0,0.03);" title="Modifier mon profil">
+                            <span style="font-size: 1.25rem;">👤</span>
+                            <div style="text-align: left;">
+                                <span style="display: block; font-size: 0.85rem; font-weight: 600;">{{ app.user.name }} {{ app.user.surname }}</span>
+                                <span style="display: block; font-size: 0.7rem; color: var(--secondary); text-transform: uppercase; letter-spacing: 0.05em;">Client</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    {% if is_granted('ROLE_AGENT') or is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('admin_dashboard') }}" class="btn btn-sm" style="background: var(--dark); color: white; padding: 0.4rem 0.8rem; font-size: 0.85rem;">Dashboard</a>
+                    {% else %}
+                         <a href="{{ path('app_my_orders') }}" class="btn btn-sm" style="background: var(--light); color: var(--dark); border: 1px solid #e2e8f0; padding: 0.4rem 0.8rem; font-size: 0.85rem;">Mes commandes</a>
+                    {% endif %}
+                    
+                    <a href="{{ path('app_logout') }}" style="text-decoration: none; color: var(--danger); font-size: 0.9rem; font-weight: 600; padding: 0.4rem;">Déconnexion</a>
+                {% else %}
+                    <a href="{{ path('app_login') }}" style="text-decoration: none; color: var(--dark); font-weight: 600; font-size: 0.95rem;">Connexion</a>
+                    <a href="{{ path('app_signup') }}" class="btn btn-primary" style="padding: 0.5rem 1.25rem; font-size: 0.9rem;">S'inscrire</a>
+                {% endif %}
+            </div>
+        </nav>
+        
+        <div class="category-bar container" id="categoryBar" style="display: none;">
+            {{ render(controller('App\\Controller\\CategoryController::menu')) }}
+        </div>
+    </header>
+
+    <main class="container page-content">
         {% block body %}{% endblock %}
-    </body>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-section">
+                <h3>TEK UNIVERSE</h3>
+                <p>Votre partenaire tech pour tous vos besoins informatiques et high-tech.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Liens Rapides</h3>
+                <ul>
+                    <li><a href="{{ path('app_categories') }}">Catégories</a></li>
+                    <li><a href="{{ path('app_promotions') }}">Promotions</a></li>
+                    <li><a href="{{ path('app_best_sellers') }}">Best Sellers</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p>Email: contact@tekuniverse.com</p>
+                <p>Tel: +216 71 234 567</p>
+            </div>
+        </div>
+        <div class="footer-bottom container">
+            <p>&copy; {{ "now"|date("Y") }} Tek Universe. Tous droits réservés.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const categoriesToggle = document.getElementById('categoriesToggle');
+            const categoryBar = document.getElementById('categoryBar');
+            
+            if (categoriesToggle && categoryBar) {
+                categoriesToggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    if (categoryBar.style.display === 'none' || categoryBar.style.display === '') {
+                        categoryBar.style.display = 'block';
+                        categoryBar.style.animation = 'slideDown 0.3s ease-out';
+                        categoriesToggle.style.color = 'var(--primary)';
+                    } else {
+                        categoryBar.style.animation = 'slideUp 0.3s ease-out';
+                        setTimeout(() => {
+                            categoryBar.style.display = 'none';
+                        }, 250);
+                        categoriesToggle.style.color = '';
+                    }
+                });
+            }
+        });
+    </script>
+
+    {% block javascripts %}{% endblock %}
+</body>
 </html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Agent Dashboard{% endblock %} - TekUniverse</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Agent Styles -->
+    <link rel="stylesheet" href="{{ asset('css/agent-styles.css') }}">
+    
+    {% block stylesheets %}{% endblock %}
+    
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        
+        /* Navbar pour l'agent */
+        .agent-navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .agent-navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+        
+        .agent-navbar .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .agent-navbar .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .agent-navbar .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .agent-navbar .nav-links a:hover {
+            opacity: 0.8;
+        }
+        
+        .agent-navbar .nav-links a.active {
+            border-bottom: 2px solid white;
+            padding-bottom: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="agent-navbar">
+        <div class="container">
+            <a href="{{ path('agent_dashboard') }}" class="logo">
+                <i class="fas fa-shield-alt"></i> Agent Panel
+            </a>
+            <div class="nav-links">
+                <a href="{{ path('agent_dashboard') }}" {% if app.request.get('_route') == 'agent_dashboard' %}class="active"{% endif %}>
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="{{ path('agent_product_index') }}" {% if app.request.get('_route') starts with 'agent_product' %}class="active"{% endif %}>
+                    <i class="fas fa-box"></i> Produits
+                </a>
+                <a href="{{ path('agent_category_index') }}" {% if app.request.get('_route') starts with 'agent_category' %}class="active"{% endif %}>
+                    <i class="fas fa-folder"></i> Catégories
+                </a>
+                <a href="{{ path('agent_reclamation_index') }}" {% if app.request.get('_route') starts with 'agent_reclamation' %}class="active"{% endif %}>
+                    <i class="fas fa-clipboard-list"></i> Réclamations
+                </a>
+                <a href="{{ path('shop_home') }}">
+                    <i class="fas fa-store"></i> Boutique
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        {% block body %}{% endblock %}
+    </main>
+
+    <!-- Bootstrap JS for modals -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

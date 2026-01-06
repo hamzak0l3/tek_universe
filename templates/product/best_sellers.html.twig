@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Best Sellers - Tek Universe{% endblock %}
+
+{% block body %}
+    <h1 class="section-title" style="margin-bottom: 3rem; text-align: center;">Nos Meilleures Ventes</h1>
+
+    <div class="home-section">
+        <h2 style="text-align: center; margin-bottom: 2rem; color: var(--primary);">Cette Semaine</h2>
+        <div class="products-grid">
+            {% for product in bestOfWeek %}
+                {{ include('_parts/_product_card.html.twig', {product: product}) }}
+            {% else %}
+                <p style="grid-column: 1/-1; text-align: center;">Aucune vente enregistrée cette semaine.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="home-section" style="background: #f8fafc; padding: 4rem 2rem; border-radius: var(--radius);">
+        <h2 style="text-align: center; margin-bottom: 2rem; color: var(--primary);">Ce Mois</h2>
+        <div class="products-grid">
+            {% for product in bestOfMonth %}
+                {{ include('_parts/_product_card.html.twig', {product: product}) }}
+            {% else %}
+                <p style="grid-column: 1/-1; text-align: center;">Aucune vente ce mois-ci.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="home-section">
+        <h2 style="text-align: center; margin-bottom: 2rem; color: var(--primary);">Cette Année</h2>
+        <div class="products-grid">
+            {% for product in bestOfYear %}
+                {{ include('_parts/_product_card.html.twig', {product: product}) }}
+            {% else %}
+                <p style="grid-column: 1/-1; text-align: center;">Pas encore de ventes pour cette année.</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Panier - Tek Universe{% endblock %}
+
+{% block body %}
+    <div class="cart-page">
+        <h1 style="font-size: 2.5rem; margin-bottom: 2rem; color: var(--dark);">🛒 Mon Panier</h1>
+
+        {% if cartItems is empty %}
+            <div style="background: white; padding: 4rem; border-radius: var(--radius); box-shadow: var(--shadow); text-align: center;">
+                <p style="font-size: 1.2rem; color: var(--secondary); margin-bottom: 2rem;">Votre panier est vide</p>
+                <a href="{{ path('app_home') }}" class="btn btn-primary" style="padding: 1rem 2rem;">Continuer mes achats</a>
+            </div>
+        {% else %}
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                {# Liste des produits #}
+                <div style="background: white; padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow);">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 0.5rem;">Articles ({{ cartItems|length }})</h2>
+
+                    {% for item in cartItems %}
+                        <div style="display: grid; grid-template-columns: 100px 1fr auto; gap: 1.5rem; padding: 1.5rem 0; border-bottom: 1px solid #e2e8f0;">
+                            {# Image du produit #}
+                            <div style="background: #f8fafc; border-radius: 0.5rem; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                                {% if item.product.image %}
+                                    <img src="{{ asset('uploads/products/' ~ item.product.image) }}" alt="{{ item.product.nom }}" style="max-width: 100%; max-height: 100px; object-fit: contain;">
+                                {% else %}
+                                    <img src="https://via.placeholder.com/100?text=Produit" alt="{{ item.product.nom }}" style="max-width: 100%; object-fit: contain;">
+                                {% endif %}
+                            </div>
+
+                            {# Détails du produit #}
+                            <div>
+                                <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">
+                                    <a href="{{ path('app_product_show', {id: item.product.id}) }}" style="color: var(--dark); text-decoration: none;">{{ item.product.nom }}</a>
+                                </h3>
+                                <p style="color: var(--secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">Réf: {{ item.product.reference }}</p>
+                                <p style="font-weight: 600; color: var(--primary); font-size: 1.1rem;">{{ item.prix_unitaire }} DT</p>
+
+                                {# Quantité #}
+                                <div style="margin-top: 1rem; display: flex; gap: 1rem; align-items: center;">
+                                    <form method="post" action="{{ path('app_cart_update', {id: item.product.id}) }}" style="display: flex; gap: 0.5rem; align-items: center;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('update_cart_' ~ item.product.id) }}">
+                                        <button type="submit" name="quantity" value="{{ item.quantity - 1 }}" class="btn btn-sm" style="padding: 0.3rem 0.8rem; background: #f1f5f9; color: var(--dark);">−</button>
+                                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stockDisponible }}" style="width: 60px; text-align: center; padding: 0.3rem; border: 1px solid #e2e8f0; border-radius: 0.25rem;">
+                                        <button type="submit" name="quantity" value="{{ item.quantity + 1 }}" class="btn btn-sm" style="padding: 0.3rem 0.8rem; background: #f1f5f9; color: var(--dark);">+</button>
+                                        <button type="submit" class="btn btn-sm btn-primary" style="padding: 0.3rem 1rem;">Mettre à jour</button>
+                                    </form>
+
+                                    <form method="post" action="{{ path('app_cart_remove', {id: item.product.id}) }}" style="display: inline;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('remove_from_cart_' ~ item.product.id) }}">
+                                        <button type="submit" class="btn btn-sm" style="padding: 0.3rem 1rem; background: var(--danger); color: white;">Supprimer</button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            {# Sous-total #}
+                            <div style="text-align: right;">
+                                <p style="font-size: 1.3rem; font-weight: 700; color: var(--dark);">{{ item.subtotal|number_format(2, '.', '') }} DT</p>
+                                <p style="font-size: 0.85rem; color: var(--secondary);">{{ item.quantity }} × {{ item.prix_unitaire }} DT</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    {# Bouton vider le panier #}
+                    <div style="margin-top: 2rem; text-align: right;">
+                        <form method="post" action="{{ path('app_cart_clear') }}" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir vider votre panier ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('clear_cart') }}">
+                            <button type="submit" class="btn" style="padding: 0.75rem 1.5rem; background: #f1f5f9; color: var(--dark);">Vider le panier</button>
+                        </form>
+                    </div>
+                </div>
+
+                {# Récapitulatif #}
+                <div>
+                    <div style="background: white; padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow); position: sticky; top: 2rem;">
+                        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 0.5rem;">Récapitulatif</h2>
+
+                        <div style="margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                                <span style="color: var(--secondary);">Total HT</span>
+                                <span style="font-weight: 600;">{{ totals.totalHT|number_format(2, '.', '') }} DT</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                                <span style="color: var(--secondary);">TVA</span>
+                                <span style="font-weight: 600;">{{ totals.totalTVA|number_format(2, '.', '') }} DT</span>
+                            </div>
+                            <div style="border-top: 2px solid #f1f5f9; padding-top: 1rem; margin-top: 1rem;">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="font-size: 1.2rem; font-weight: 700;">Total TTC</span>
+                                    <span style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">{{ totals.totalTTC|number_format(2, '.', '') }} DT</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="{{ path('app_order_checkout') }}" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; margin-top: 1.5rem; display: block; text-align: center;">Valider ma commande</a>
+                        
+                        <a href="{{ path('app_home') }}" style="display: block; text-align: center; margin-top: 1rem; color: var(--secondary); text-decoration: none; font-size: 0.9rem;">← Continuer mes achats</a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

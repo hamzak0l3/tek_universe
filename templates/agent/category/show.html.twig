@@ -1,0 +1,143 @@
+{% extends 'agent/base_agent.html.twig' %}
+
+{% block title %}Catégorie: {{ category.nom }}{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-folder"></i> {{ category.nom }}
+        </h1>
+        <div>
+            <a href="{{ path('agent_category_index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+            <a href="{{ path('agent_category_edit', {id: category.id}) }}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Informations Générales</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Nom:</strong><br>
+                        <h4>{{ category.nom }}</h4>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Description:</strong><br>
+                        <p>{{ category.description ?? 'Aucune description' }}</p>
+                    </div>
+
+                    {% if category.parent %}
+                        <div class="mb-3">
+                            <strong>Catégorie parente:</strong><br>
+                            <a href="{{ path('agent_category_show', {id: category.parent.id}) }}" class="badge bg-secondary fs-6">
+                                {{ category.parent.nom }}
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if category.sousCategories|length > 0 %}
+                <div class="card mb-3">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Sous-catégories ({{ category.sousCategories|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            {% for sousCategorie in category.sousCategories %}
+                                <a href="{{ path('agent_category_show', {id: sousCategorie.id}) }}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-0">{{ sousCategorie.nom }}</h6>
+                                            <small class="text-muted">{{ sousCategorie.produits|length }} produit(s)</small>
+                                        </div>
+                                        <i class="fas fa-chevron-right"></i>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if category.produits|length > 0 %}
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Produits dans cette catégorie ({{ category.produits|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Référence</th>
+                                        <th>Nom</th>
+                                        <th>Prix TTC</th>
+                                        <th>Stock</th>
+                                        <th>État</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for produit in category.produits %}
+                                        <tr>
+                                            <td><code>{{ produit.reference }}</code></td>
+                                            <td>
+                                                <a href="{{ path('agent_product_show', {id: produit.id}) }}">
+                                                    {{ produit.nom }}
+                                                </a>
+                                            </td>
+                                            <td>{{ produit.prixTTC }} DT</td>
+                                            <td>
+                                                <span class="badge {% if produit.stockDisponible > 10 %}bg-success{% elseif produit.stockDisponible > 0 %}bg-warning{% else %}bg-danger{% endif %}">
+                                                    {{ produit.stockDisponible }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {% if produit.etat == 'disponible' %}
+                                                    <span class="badge bg-success">Disponible</span>
+                                                {% elseif produit.etat == 'rupture' %}
+                                                    <span class="badge bg-danger">Rupture</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">Archivé</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Statistiques</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3 text-center">
+                        <strong>Nombre de produits:</strong><br>
+                        <span class="fs-1 text-primary">{{ category.produits|length }}</span>
+                    </div>
+                    <hr>
+                    <div class="text-center">
+                        <strong>Sous-catégories:</strong><br>
+                        <span class="fs-1 text-info">{{ category.sousCategories|length }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

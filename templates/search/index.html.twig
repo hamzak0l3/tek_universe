@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recherche : {{ query }} - Tek Universe{% endblock %}
+
+{% block body %}
+    <h1 class="section-title">Résultats pour "{{ query }}"</h1>
+
+    <div style="background: white; padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 3rem;">
+        <form action="{{ path('app_search') }}" method="get" style="display: flex; gap: 1rem;">
+            <input type="text" name="q" value="{{ query }}" placeholder="Rechercher..." style="flex-grow: 1; padding: 0.75rem 1rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; font-size: 1rem;">
+            
+            <select name="category" style="padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; background: white;">
+                <option value="">Toutes les catégories</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {{ currentCategory and currentCategory.id == category.id ? 'selected' : '' }}>{{ category.nom }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-primary">Rechercher</button>
+        </form>
+    </div>
+
+    <div class="products-grid">
+        {% for product in products %}
+            {{ include('_parts/_product_card.html.twig', {product: product}) }}
+        {% else %}
+            <div style="grid-column: 1/-1; padding: 5rem; text-align: center; background: white; border-radius: var(--radius);">
+                <p style="font-size: 1.25rem; color: var(--secondary);">Nous n'avons trouvé aucun produit correspondant à votre recherche.</p>
+                <div style="margin-top: 2rem;">
+                    <a href="{{ path('app_home') }}" class="btn btn-primary">Retour à l'accueil</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if products.count > 0 %}
+        <div class="pagination">
+            {% set totalPages = (products.count / 12)|round(0, 'ceil') %}
+            {% if totalPages > 1 %}
+                {% for i in 1..totalPages %}
+                    <a href="{{ path('app_search', {q: query, category: currentCategory ? currentCategory.id : '', page: i}) }}" class="{{ currentPage == i ? 'active' : '' }}">{{ i }}</a>
+                {% endfor %}
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

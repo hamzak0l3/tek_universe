@@ -1,0 +1,111 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande {{ commande.reference }} - Tek Universe{% endblock %}
+
+{% block body %}
+    <div class="order-details" style="max-width: 1000px; margin: 0 auto;">
+        {# En-tête #}
+        <div style="margin-bottom: 2rem;">
+            <a href="{{ path('app_my_orders') }}" style="color: var(--secondary); text-decoration: none; font-size: 0.9rem;">← Retour à mes commandes</a>
+        </div>
+
+        <div style="background: white; padding: 2.5rem; border-radius: var(--radius); box-shadow: var(--shadow);">
+            {# Titre et statut #}
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 2px solid #f1f5f9;">
+                <div>
+                    <h1 style="font-size: 2rem; margin-bottom: 0.5rem; color: var(--dark);">Commande {{ commande.reference }}</h1>
+                    <p style="color: var(--secondary);">Passée le {{ commande.dateCommande|date('d/m/Y à H:i') }}</p>
+                </div>
+                <div>
+                    {% set statusColors = {
+                        'en_attente': 'background: #fef3c7; color: #92400e;',
+                        'payee': 'background: #dbeafe; color: #1e40af;',
+                        'expediee': 'background: #e0e7ff; color: #4338ca;',
+                        'livree': 'background: #d1fae5; color: #065f46;',
+                        'annulee': 'background: #fee2e2; color: #991b1b;'
+                    } %}
+                    <span style="padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-size: 1rem; font-weight: 700; {{ statusColors[commande.statut] ?? 'background: #f1f5f9; color: var(--dark);' }}">
+                        {{ commande.statut|upper }}
+                    </span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                {# Articles commandés #}
+                <div>
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: var(--dark);">Articles ({{ commande.ligneCommandes|length }})</h2>
+
+                    {% for ligne in commande.ligneCommandes %}
+                        <div style="display: grid; grid-template-columns: 80px 1fr auto; gap: 1rem; padding: 1.5rem 0; border-bottom: 1px solid #e2e8f0;">
+                            {# Image #}
+                            <div style="background: #f8fafc; border-radius: 0.5rem; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                                {% if ligne.produit.image %}
+                                    <img src="{{ asset('uploads/products/' ~ ligne.produit.image) }}" alt="{{ ligne.produit.nom }}" style="max-width: 100%; max-height: 80px; object-fit: contain;">
+                                {% else %}
+                                    <img src="https://via.placeholder.com/80?text=Produit" alt="{{ ligne.produit.nom }}" style="max-width: 100%; object-fit: contain;">
+                                {% endif %}
+                            </div>
+
+                            {# Détails #}
+                            <div>
+                                <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">
+                                    <a href="{{ path('app_product_show', {id: ligne.produit.id}) }}" style="color: var(--dark); text-decoration: none;">{{ ligne.produit.nom }}</a>
+                                </h3>
+                                <p style="color: var(--secondary); font-size: 0.9rem; margin-bottom: 0.25rem;">Réf: {{ ligne.produit.reference }}</p>
+                                <p style="color: var(--secondary); font-size: 0.9rem;">Quantité: {{ ligne.quantite }} × {{ ligne.prixUnitaire }} DT</p>
+                            </div>
+
+                            {# Total ligne #}
+                            <div style="text-align: right;">
+                                <p style="font-size: 1.2rem; font-weight: 700; color: var(--dark);">{{ ligne.totalLigne }} DT</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {# Récapitulatif #}
+                <div>
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 0.5rem; border: 1px solid #e2e8f0; position: sticky; top: 2rem;">
+                        <h2 style="font-size: 1.3rem; margin-bottom: 1.5rem; color: var(--dark);">Récapitulatif</h2>
+
+                        <div style="margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                                <span style="color: var(--secondary);">Total HT</span>
+                                <span style="font-weight: 600;">{{ commande.totalHT }} DT</span>
+                            </div>
+                            <div style="border-top: 2px solid #e2e8f0; padding-top: 1rem; margin-top: 1rem;">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="font-size: 1.1rem; font-weight: 700;">Total TTC</span>
+                                    <span style="font-size: 1.4rem; font-weight: 800; color: var(--primary);">{{ commande.totalTTC }} DT</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# Informations client #}
+                        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0;">
+                            <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--dark);">Informations client</h3>
+                            <p style="font-size: 0.9rem; margin-bottom: 0.5rem;"><strong>{{ commande.client.name }} {{ commande.client.surname }}</strong></p>
+                            <p style="font-size: 0.85rem; color: var(--secondary); margin-bottom: 0.5rem;">{{ commande.client.email }}</p>
+                            {% if commande.client.telephone %}
+                                <p style="font-size: 0.85rem; color: var(--secondary);">{{ commande.client.telephone }}</p>
+                            {% endif %}
+                        </div>
+
+                        {# Adresse de livraison #}
+                        {% if commande.client.adresse %}
+                            <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0;">
+                                <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--dark);">📦 Livraison</h3>
+                                <p style="font-size: 0.9rem; color: var(--secondary); line-height: 1.6;">
+                                    {{ commande.client.adresse }}<br>
+                                    {% if commande.client.ville %}{{ commande.client.ville }}{% endif %}
+                                    {% if commande.client.codePostal %} {{ commande.client.codePostal }}{% endif %}<br>
+                                    {% if commande.client.pays %}{{ commande.client.pays }}{% endif %}
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ category.nom }} - Tek Universe{% endblock %}
+
+{% block body %}
+    <div class="category-header">
+        <h1 class="section-title">{{ category.nom }}</h1>
+        {% if category.description %}
+            <p style="margin-bottom: 2rem; color: var(--secondary);">{{ category.description }}</p>
+        {% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 280px 1fr; gap: 2rem;">
+        <aside class="filters-sidebar" style="background: white; padding: 1.5rem; border-radius: var(--radius); height: fit-content; box-shadow: var(--shadow);">
+            <h3>Filtres</h3>
+            <form action="{{ path('app_category_show', {id: category.id}) }}" method="get">
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display:block; margin-bottom: 0.5rem; font-weight: 600;">Tri</label>
+                    <select name="sort" onchange="this.form.submit()" style="width:100%; padding:0.5rem; border-radius: 0.25rem; border: 1px solid #e2e8f0;">
+                        <option value="newest" {{ filters.sort == 'newest' ? 'selected' : '' }}>Nouveautés</option>
+                        <option value="price_asc" {{ filters.sort == 'price_asc' ? 'selected' : '' }}>Prix croissant</option>
+                        <option value="price_desc" {{ filters.sort == 'price_desc' ? 'selected' : '' }}>Prix décroissant</option>
+                        <option value="sales" {{ filters.sort == 'sales' ? 'selected' : '' }}>Meilleures ventes</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display:block; margin-bottom: 0.5rem; font-weight: 600;">Prix</label>
+                    <div style="display:flex; gap:0.5rem; align-items:center;">
+                        <input type="number" name="minPrice" placeholder="Min" value="{{ filters.minPrice }}" style="width:100%; padding:0.5rem; border-radius: 0.25rem; border: 1px solid #e2e8f0;">
+                        <span>-</span>
+                        <input type="number" name="maxPrice" placeholder="Max" value="{{ filters.maxPrice }}" style="width:100%; padding:0.5rem; border-radius: 0.25rem; border: 1px solid #e2e8f0;">
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display:flex; gap:0.5rem; align-items:center; cursor:pointer;">
+                        <input type="checkbox" name="promoOnly" value="1" {{ filters.promoOnly ? 'checked' : '' }} onchange="this.form.submit()">
+                        Promotions uniquement
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;">Appliquer</button>
+                <a href="{{ path('app_category_show', {id: category.id}) }}" style="display:block; text-align:center; margin-top:1rem; font-size: 0.9rem; color: var(--secondary);">Réinitialiser</a>
+            </form>
+        </aside>
+
+        <section>
+            <div class="products-grid">
+                {% for product in products %}
+                    {{ include('_parts/_product_card.html.twig', {product: product}) }}
+                {% else %}
+                    <p style="grid-column: 1/-1; padding: 4rem; text-align: center; background: white; border-radius: var(--radius);">Aucun produit trouvé avec ces critères.</p>
+                {% endfor %}
+            </div>
+
+            {% if products.count > 0 %}
+                <div class="pagination">
+                    {% set totalPages = (products.count / 12)|round(0, 'ceil') %}
+                    {% for i in 1..totalPages %}
+                        <a href="{{ path('app_category_show', {id: category.id, page: i} + filters) }}" class="{{ currentPage == i ? 'active' : '' }}">{{ i }}</a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

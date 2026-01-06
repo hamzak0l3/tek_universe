@@ -1,0 +1,67 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block page_title %}Détails Commande : {{ order.reference }}{% endblock %}
+
+{% block body %}
+    <div style="margin-bottom: 2rem;">
+        <a href="{{ path('admin_order_index') }}">← Retour à la liste</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+        <div class="card">
+            <h3>Produits Commandés</h3>
+            <div class="table-responsive" style="margin-top: 1.5rem;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Prix Unitaire HT</th>
+                            <th>Qté</th>
+                            <th>Total HT</th>
+                            <th>Total TTC</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for line in order.ligneCommandes %}
+                            <tr>
+                                <td><strong>{{ line.idProduit.nom }}</strong><br><small>{{ line.idProduit.reference }}</small></td>
+                                <td>{{ line.prixUnitaireHT }}DT</td>
+                                <td>{{ line.quantite }}</td>
+                                <td>{{ line.totalHT }}DT</td>
+                                <td>{{ line.totalTTC }}DT</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr style="font-size: 1.1rem; border-top: 2px solid var(--border);">
+                            <td colspan="4" style="text-align: right;"><strong>TOTAL TTC :</strong></td>
+                            <td><strong>{{ order.totalTTC }}DT</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h3>Infos Client</h3>
+                <div style="margin-top: 1rem;">
+                    <p><strong>Email :</strong> {{ order.idClient.email if order.idClient else 'Inconnu' }}</p>
+                    <p><strong>Date :</strong> {{ order.dateCommande|date('d/m/Y H:i') }}</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Statut de la commande</h3>
+                <div style="margin-top: 1rem;">
+                    <span class="badge badge-{{ order.statut == 'payee' or order.statut == 'livree' ? 'success' : (order.statut == 'annulee' ? 'danger' : 'info') }}" style="font-size: 1rem; padding: 0.5rem 1rem; display: block; text-align: center;">
+                        {{ order.statut|upper }}
+                    </span>
+                    <p style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted); text-align: center;">
+                        La modification du statut n'est pas disponible pour ce rôle.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

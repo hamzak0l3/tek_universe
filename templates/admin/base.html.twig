@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Administration - Tek Universe{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    {% block stylesheets %}{% endblock %}
+</head>
+<body class="admin-body">
+    <div class="admin-wrapper">
+        <aside class="admin-sidebar">
+            <div class="sidebar-logo">
+                <a href="{{ path('admin_dashboard') }}">TEK<span>ADMIN</span></a>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="{{ path('admin_dashboard') }}" class="{{ app.request.attributes.get('_route') == 'admin_dashboard' ? 'active' : '' }}">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <div class="nav-spacer">GESTION</div>
+                <a href="{{ path('admin_product_index') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_product' ? 'active' : '' }}">
+                    <span class="nav-icon">📦</span> Produits
+                </a>
+                <a href="{{ path('admin_category_index') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_category' ? 'active' : '' }}">
+                    <span class="nav-icon">🗂️</span> Catégories
+                </a>
+                <a href="{{ path('admin_promotion_index') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_promotion' ? 'active' : '' }}">
+                    <span class="nav-icon">🔥</span> Promotions
+                </a>
+                <div class="nav-spacer">REVENTES</div>
+                <a href="{{ path('admin_order_index') }}" class="{{ app.request.attributes.get('_route') starts with 'admin_order' ? 'active' : '' }}">
+                    <span class="nav-icon">🧾</span> Commandes
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="{{ path('app_home') }}">Retour au site</a>
+                <a href="{{ path('app_logout') }}" class="logout-link">Déconnexion</a>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <div class="header-title">
+                    {% block page_title %}Tableau de bord{% endblock %}
+                </div>
+                <div class="header-user">
+                    <span>{{ app.user ? app.user.email : 'Admin' }}</span>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                {% for label, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ label }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+
+                {% block body %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,159 @@
+{% extends 'agent/base_agent.html.twig' %}
+
+{% block title %}Dashboard Agent{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1 class="mb-4">
+        <i class="fas fa-tachometer-alt"></i> Dashboard Agent
+    </h1>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-box"></i> Produits
+                    </h5>
+                    <h2 class="mb-0">{{ stats.totalProducts }}</h2>
+                    <small>Total de produits</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-folder"></i> Catégories
+                    </h5>
+                    <h2 class="mb-0">{{ stats.totalCategories }}</h2>
+                    <small>Total de catégories</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-exclamation-circle"></i> Ouvertes
+                    </h5>
+                    <h2 class="mb-0">{{ stats.pendingClaims }}</h2>
+                    <small>Réclamations ouvertes</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-spinner"></i> En cours
+                    </h5>
+                    <h2 class="mb-0">{{ stats.processingClaims }}</h2>
+                    <small>Réclamations en cours</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt"></i> Actions Rapides
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <a href="{{ path('agent_product_index') }}" class="btn btn-primary me-2">
+                        <i class="fas fa-box"></i> Gérer les Produits
+                    </a>
+                    <a href="{{ path('agent_product_new') }}" class="btn btn-success me-2">
+                        <i class="fas fa-plus"></i> Nouveau Produit
+                    </a>
+                    <a href="{{ path('agent_category_index') }}" class="btn btn-info me-2">
+                        <i class="fas fa-folder"></i> Gérer les Catégories
+                    </a>
+                    <a href="{{ path('agent_category_new') }}" class="btn btn-warning me-2">
+                        <i class="fas fa-plus"></i> Nouvelle Catégorie
+                    </a>
+                    <a href="{{ path('agent_reclamation_index') }}" class="btn btn-danger">
+                        <i class="fas fa-clipboard-list"></i> Voir les Réclamations
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Claims -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock"></i> Réclamations Récentes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recentClaims is empty %}
+                        <p class="text-muted">Aucune réclamation récente.</p>
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Type</th>
+                                        <th>Client</th>
+                                        <th>Statut</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for reclamation in recentClaims %}
+                                        <tr>
+                                            <td>#{{ reclamation.id }}</td>
+                                            <td>
+                                                <span class="badge bg-secondary">{{ reclamation.type }}</span>
+                                            </td>
+                                            <td>{{ reclamation.client ? reclamation.client.nom : 'N/A' }}</td>
+                                            <td>
+                                                {% if reclamation.statut == 'ouverte' %}
+                                                    <span class="badge bg-warning">Ouverte</span>
+                                                {% elseif reclamation.statut == 'en_cours' %}
+                                                    <span class="badge bg-info">En cours</span>
+                                                {% elseif reclamation.statut == 'resolue' %}
+                                                    <span class="badge bg-success">Résolue</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger">Rejetée</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ reclamation.dateCreation|date('d/m/Y H:i') }}</td>
+                                            <td>
+                                                <a href="{{ path('agent_reclamation_show', {id: reclamation.id}) }}" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-eye"></i> Voir
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

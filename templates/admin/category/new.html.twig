@@ -1,0 +1,16 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block page_title %}Nouvelle Catégorie{% endblock %}
+
+{% block body %}
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h3>Créer une Catégorie</h3>
+        <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid var(--border);">
+        
+        {{ include('admin/category/_form.html.twig') }}
+
+        <div style="margin-top: 1.5rem;">
+            <a href="{{ path('admin_category_index') }}">← Retour à la liste</a>
+        </div>
+    </div>
+{% endblock %}

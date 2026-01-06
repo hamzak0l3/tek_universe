@@ -1,0 +1,102 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block body %}
+    <div class="grid-stats">
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-info">
+                <h4>Produits</h4>
+                <div class="value">{{ stats.totalProducts }}</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🗂️</div>
+            <div class="stat-info">
+                <h4>Catégories</h4>
+                <div class="value">{{ stats.totalCategories }}</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-info">
+                <h4>En Promo</h4>
+                <div class="value">{{ stats.promoProducts }}</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🧾</div>
+            <div class="stat-info">
+                <h4>Commandes</h4>
+                <div class="value">{{ stats.totalOrders }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem;">
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem;">Dernières Commandes</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Réf</th>
+                            <th>Date</th>
+                            <th>Total TTC</th>
+                            <th>Statut</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in latestOrders %}
+                            <tr>
+                                <td>{{ order.reference }}</td>
+                                <td>{{ order.dateCommande|date('d/m/Y H:i') }}</td>
+                                <td>{{ order.totalTTC }}DT</td>
+                                <td>
+                                    <span class="badge badge-{{ order.statut == 'payee' or order.statut == 'livree' ? 'success' : (order.statut == 'annulee' ? 'danger' : 'info') }}">
+                                        {{ order.statut|upper }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ path('admin_order_show', {id: order.id}) }}" class="btn btn-sm btn-primary">Voir</a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" style="text-align:center;">Aucune commande trouvée.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem;">Top Ventes (Semaine)</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Ventes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in bestSellers %}
+                            <tr>
+                                <td>{{ product.nom }}</td>
+                                <td><strong>{{ product.salesCount }}</strong></td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="2" style="text-align:center;">Pas encore de ventes.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

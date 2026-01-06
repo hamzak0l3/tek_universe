@@ -1,0 +1,85 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block page_title %}Gestion des Produits{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h3>Liste des Produits</h3>
+            <a href="{{ path('admin_product_new') }}" class="btn btn-primary">+ Nouveau Produit</a>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Image</th>
+                        <th>Nom</th>
+                        <th>Réf</th>
+                        <th>Catégorie</th>
+                        <th>Prix HT</th>
+                        <th>Stock</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td>{{ product.id }}</td>
+                            <td>
+                                {% if product.image %}
+                                    <img src="{{ asset('uploads/products/' ~ product.image) }}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                                {% else %}
+                                    <div style="width: 40px; height: 40px; background: #f1f5f9; border-radius: 4px;"></div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ product.nom }}
+                                {% if product.isPromo %}
+                                    <span class="badge badge-warning">PROMO</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ product.reference }}</td>
+                            <td>{{ product.categorie.nom }}</td>
+                            <td>{{ product.prixHT }}DT</td>
+                            <td>
+                                <span class="badge badge-{{ product.stock > 10 ? 'success' : (product.stock > 0 ? 'warning' : 'danger') }}">
+                                    {{ product.stock }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-{{ product.etat == 'disponible' ? 'success' : (product.etat == 'archive' ? 'info' : 'danger') }}">
+                                    {{ product.etat|upper }}
+                                </span>
+                            </td>
+                            <td class="actions-cell">
+                                <a href="{{ path('admin_product_edit', {id: product.id}) }}" class="btn btn-sm btn-info">Modifier</a>
+                                <form method="post" action="{{ path('admin_product_delete', {id: product.id}) }}" onsubmit="return confirm('Supprimer ce produit ?');" style="display:inline-block;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id) }}">
+                                    <button class="btn btn-sm btn-danger">Supprimer</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="9" style="text-align:center;">Aucun produit trouvé.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if products.count > 0 %}
+            <div class="pagination">
+                {% set totalPages = (products.count / 15)|round(0, 'ceil') %}
+                {% if totalPages > 1 %}
+                    {% for i in 1..totalPages %}
+                        <a href="{{ path('admin_product_index', {page: i}) }}" class="{{ currentPage == i ? 'active' : '' }}">{{ i }}</a>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

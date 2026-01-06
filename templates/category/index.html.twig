@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nos Catégories - Tek Universe{% endblock %}
+
+{% block body %}
+    <h1 class="section-title">Parcourir par catégorie</h1>
+    
+    <div class="category-grid">
+        {% for item in categories %}
+            <a href="{{ path('app_category_show', {id: item.category.id}) }}" class="category-card">
+                <h3>{{ item.category.nom }}</h3>
+                <p>{{ item.category.description|slice(0, 100) }}...</p>
+                <span class="count">{{ item.productCount }} produits</span>
+            </a>
+        {% endfor %}
+    </div>
+{% endblock %}

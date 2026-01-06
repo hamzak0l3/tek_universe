@@ -1,0 +1,55 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block page_title %}Gestion des Promotions{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <h3>Produits en Promotion</h3>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Liste des produits actuellement marqués comme "En Promotion".</p>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Produit</th>
+                        <th>Prix Initial</th>
+                        <th>Prix Promo</th>
+                        <th>Remise</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td>
+                                {% if product.image %}
+                                    <img src="{{ asset('uploads/products/' ~ product.image) }}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ product.nom }}</strong></td>
+                            <td>{{ product.prixTTC }}DT</td>
+                            <td><strong style="color: var(--danger);">{{ product.promoPrice }}DT</strong></td>
+                            <td>
+                                {% set saved = product.prixTTC - product.promoPrice %}
+                                {% set percent = (saved / product.prixTTC * 100)|round(0) %}
+                                <span class="badge badge-danger">-{{ percent }}%</span>
+                            </td>
+                            <td class="actions-cell">
+                                <a href="{{ path('admin_product_edit', {id: product.id}) }}" class="btn btn-sm btn-info">Modifier Infos</a>
+                                <form method="post" action="{{ path('admin_promotion_toggle', {id: product.id}) }}" style="display:inline-block;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('toggle' ~ product.id) }}">
+                                    <button class="btn btn-sm btn-warning">Retirer Promo</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align:center;">Aucun produit en promotion actuellement.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Promotions - Tek Universe{% endblock %}
+
+{% block body %}
+    <section style="background: var(--danger); color: white; padding: 3rem; border-radius: var(--radius); margin-bottom: 4rem; text-align: center;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Ventes Flash & Promotions 🔥</h1>
+        <p>Profitez de nos remises exceptionnelles sur une sélection de produits.</p>
+    </section>
+
+    <div class="products-grid">
+        {% for product in products %}
+            {{ include('_parts/_product_card.html.twig', {product: product}) }}
+        {% else %}
+            <p style="grid-column: 1/-1; padding: 4rem; text-align: center; background: white; border-radius: var(--radius);">Aucune promotion en cours actuellement.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

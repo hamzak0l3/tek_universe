@@ -1,0 +1,208 @@
+{% extends 'agent/base_agent.html.twig' %}
+
+{% block title %}Réclamation #{{ reclamation.id }}{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-clipboard-list"></i> Réclamation #{{ reclamation.id }}
+        </h1>
+        <a href="{{ path('agent_reclamation_index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Détails de la réclamation</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Type:</strong><br>
+                            {% if reclamation.type == 'produit' %}
+                                <span class="badge bg-primary fs-6">
+                                    <i class="fas fa-box"></i> Produit
+                                </span>
+                            {% elseif reclamation.type == 'livraison' %}
+                                <span class="badge bg-info fs-6">
+                                    <i class="fas fa-truck"></i> Livraison
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning fs-6">
+                                    <i class="fas fa-credit-card"></i> Paiement
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Statut:</strong><br>
+                            {% if reclamation.statut == 'ouverte' %}
+                                <span class="badge bg-warning text-dark fs-6">
+                                    <i class="fas fa-exclamation-circle"></i> Ouverte
+                                </span>
+                            {% elseif reclamation.statut == 'en_cours' %}
+                                <span class="badge bg-info fs-6">
+                                    <i class="fas fa-spinner"></i> En cours
+                                </span>
+                            {% elseif reclamation.statut == 'resolue' %}
+                                <span class="badge bg-success fs-6">
+                                    <i class="fas fa-check-circle"></i> Résolue
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger fs-6">
+                                    <i class="fas fa-times-circle"></i> Rejetée
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Date de création:</strong><br>
+                        {{ reclamation.dateCreation|date('d/m/Y à H:i:s') }}
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-3">
+                        <strong>Description:</strong>
+                        <div class="alert alert-light mt-2">
+                            {{ reclamation.description }}
+                        </div>
+                    </div>
+
+                    {% if reclamation.decision %}
+                        <hr>
+                        <div class="mb-3">
+                            <strong>Décision:</strong>
+                            <div class="alert alert-info mt-2">
+                                {{ reclamation.decision }}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Informations de la commande</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Numéro de commande:</strong><br>
+                            <a href="#" class="fs-5">#{{ reclamation.commande.id }}</a>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Date de commande:</strong><br>
+                            {{ reclamation.commande.dateCommande|date('d/m/Y H:i') }}
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <strong>Statut de commande:</strong><br>
+                            <span class="badge bg-secondary">{{ reclamation.commande.statut }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Montant total:</strong><br>
+                            <span class="fs-5">{{ reclamation.commande.montantTotal }} DT</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Process form -->
+            {% if reclamation.statut != 'resolue' and reclamation.statut != 'rejetee' %}
+                <div class="card border-warning">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-cogs"></i> Traiter la réclamation
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" action="{{ path('agent_reclamation_process', {id: reclamation.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('process' ~ reclamation.id) }}">
+                            
+                            <div class="mb-3">
+                                <label for="statut" class="form-label">Nouveau statut</label>
+                                <select name="statut" id="statut" class="form-select" required>
+                                    <option value="">Sélectionnez un statut</option>
+                                    <option value="en_cours" {% if reclamation.statut == 'en_cours' %}selected{% endif %}>En cours</option>
+                                    <option value="resolue">Résolue</option>
+                                    <option value="rejetee">Rejetée</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="decision" class="form-label">Décision / Commentaire</label>
+                                <textarea name="decision" id="decision" class="form-control" rows="4" placeholder="Entrez votre décision ou commentaire...">{{ reclamation.decision }}</textarea>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-warning btn-lg">
+                                    <i class="fas fa-check"></i> Enregistrer le traitement
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Informations Client</h5>
+                </div>
+                <div class="card-body">
+                    {% if reclamation.client %}
+                        <div class="mb-2">
+                            <strong>Nom:</strong><br>
+                            {{ reclamation.client.nom }} {{ reclamation.client.prenom }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Email:</strong><br>
+                            <a href="mailto:{{ reclamation.client.email }}">{{ reclamation.client.email }}</a>
+                        </div>
+                        <div class="mb-2">
+                            <strong>Téléphone:</strong><br>
+                            {{ reclamation.client.telephone ?? 'N/A' }}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Aucune information client disponible</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Agent assigné</h5>
+                </div>
+                <div class="card-body">
+                    {% if reclamation.agent %}
+                        <div class="mb-2">
+                            <strong>Nom:</strong><br>
+                            {{ reclamation.agent.nom }} {{ reclamation.agent.prenom }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Email:</strong><br>
+                            <a href="mailto:{{ reclamation.agent.email }}">{{ reclamation.agent.email }}</a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Aucun agent assigné</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

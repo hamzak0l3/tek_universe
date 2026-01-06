@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveautés - Tek Universe{% endblock %}
+
+{% block body %}
+    <h1 class="section-title">Nouveaux Produits</h1>
+    <p style="margin-bottom: 3rem; color: var(--secondary);">Découvrez les derniers produits ajoutés à notre catalogue.</p>
+
+    <div class="products-grid">
+        {% for product in products %}
+            {{ include('_parts/_product_card.html.twig', {product: product}) }}
+        {% else %}
+            <p style="grid-column: 1/-1; text-align: center;">Aucun nouveau produit pour le moment.</p>
+        {% endfor %}
+    </div>
+
+    {% if products.count > 0 %}
+        <div class="pagination">
+            {% set totalPages = (products.count / 12)|round(0, 'ceil') %}
+            {% for i in 1..totalPages %}
+                <a href="{{ path('app_new_products', {page: i}) }}" class="{{ currentPage == i ? 'active' : '' }}">{{ i }}</a>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

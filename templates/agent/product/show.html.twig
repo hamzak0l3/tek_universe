@@ -1,0 +1,129 @@
+{% extends 'agent/base_agent.html.twig' %}
+
+{% block title %}Produit: {{ product.nom }}{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-box"></i> {{ product.nom }}
+        </h1>
+        <div>
+            <a href="{{ path('agent_product_index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+            <a href="{{ path('agent_product_edit', {id: product.id}) }}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            {% if product.image %}
+                <div class="card mb-3">
+                    <div class="card-body text-center">
+                        <img src="{{ asset('uploads/products/' ~ product.image) }}" alt="{{ product.nom }}" class="img-fluid rounded" style="max-height: 400px; object-fit: contain;">
+                    </div>
+                </div>
+            {% endif %}
+            
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Informations Générales</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Référence:</strong><br>
+                            <code class="fs-5">{{ product.reference }}</code>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Marque:</strong><br>
+                            {{ product.marque ?? 'N/A' }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <strong>Catégorie:</strong><br>
+                            <span class="badge bg-info fs-6">{{ product.categorie.nom }}</span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <strong>Description:</strong><br>
+                            <p class="mt-2">{{ product.description ?? 'Aucune description' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Tarification</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Prix HT:</strong><br>
+                            <span class="fs-4">{{ product.prixHT }} DT</span>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>TVA:</strong><br>
+                            <span class="fs-4">{{ product.tva }} %</span>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Prix TTC:</strong><br>
+                            <span class="fs-3 text-success"><strong>{{ product.prixTTC }} DT</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Stock</h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <strong>Stock Total:</strong><br>
+                        <span class="fs-2">{{ product.stock }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Stock Réservé:</strong><br>
+                        <span class="fs-4 text-warning">{{ product.stockReserve }}</span>
+                    </div>
+                    <hr>
+                    <div>
+                        <strong>Stock Disponible:</strong><br>
+                        <span class="fs-1 {% if product.stockDisponible > 10 %}text-success{% elseif product.stockDisponible > 0 %}text-warning{% else %}text-danger{% endif %}">
+                            {{ product.stockDisponible }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">État</h5>
+                </div>
+                <div class="card-body text-center">
+                    {% if product.etat == 'disponible' %}
+                        <span class="badge bg-success fs-4">Disponible</span>
+                    {% elseif product.etat == 'rupture' %}
+                        <span class="badge bg-danger fs-4">Rupture de stock</span>
+                    {% else %}
+                        <span class="badge bg-secondary fs-4">Archivé</span>
+                    {% endif %}
+                    <hr>
+                    <small class="text-muted">
+                        Créé le {{ product.dateCreation|date('d/m/Y à H:i') }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
